@@ -1,26 +1,256 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   AquaPro — Design tokens
+   Deep navy (water / trust) + copper (plomberie pipes)
+   ============================================================ */
+@theme {
+  /* Fonts */
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Navy scale */
+  --color-navy-50: #eef2f8;
+  --color-navy-100: #d6e0ee;
+  --color-navy-200: #adc0dc;
+  --color-navy-300: #7894bf;
+  --color-navy-400: #4a6699;
+  --color-navy-500: #2c4677;
+  --color-navy-600: #1c3160;
+  --color-navy-700: #142547;
+  --color-navy-800: #0d1a35;
+  --color-navy-900: #091428;
+  --color-navy-950: #060e1d;
+
+  /* Copper scale */
+  --color-copper-50: #fbf2ea;
+  --color-copper-100: #f6e0cd;
+  --color-copper-200: #ecbf9c;
+  --color-copper-300: #e09c6a;
+  --color-copper-400: #d57f43;
+  --color-copper-500: #c2703d;
+  --color-copper-600: #a85b30;
+  --color-copper-700: #874829;
+  --color-copper-800: #6c3a25;
+  --color-copper-900: #583120;
+
+  /* Warm neutrals */
+  --color-cream-50: #faf8f4;
+  --color-cream-100: #f4f0e8;
+  --color-cream-200: #e9e2d5;
+
+  /* Semantic */
+  --color-ink: #0d1a35;
+  --color-mute: #5a6478;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-cream-50);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* Safety net: never allow stray horizontal scroll on mobile.
+       `clip` (not hidden) keeps the sticky header working. */
+    overflow-x: clip;
+  }
+  ::selection {
+    background-color: var(--color-copper-500);
+    color: #fff;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Arabic: swap to a clean Arabic typeface + relax display tracking */
+  html[lang="ar"] body,
+  html[lang="ar"] .font-display {
+    font-family: var(--font-arabic);
+  }
+  html[lang="ar"] .font-display {
+    letter-spacing: normal;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Faint engineering / blueprint grid for dark surfaces */
+  .blueprint-grid {
+    background-image: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Soft dotted texture for light surfaces */
+  .dot-grid {
+    background-image: radial-gradient(
+      rgba(13, 26, 53, 0.06) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+}
+
+/* ============================================================
+   Animations (restrained, purposeful)
+   ============================================================ */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-float {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+@keyframes drip {
+  0% {
+    transform: translateY(0) scaleY(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(64px) scaleY(1.2);
+    opacity: 0;
+  }
+}
+.animate-drip {
+  animation: drip 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Marquee for the announcement strip */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+/* Plumbing motifs ------------------------------------------------ */
+
+/* Drifting water surface (wave divider) — element is 200% wide */
+@keyframes wave-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-wave {
+  animation: wave-drift 14s linear infinite;
+}
+
+/* Air bubbles rising through water */
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-130px) scale(1);
+    opacity: 0;
+  }
+}
+.animate-bubble {
+  animation: bubble-rise 7s ease-in-out infinite;
+}
+
+/* Water flowing through a pipe (animated dashes) */
+@keyframes water-flow {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+.animate-flow {
+  animation: water-flow 1.6s linear infinite;
+}
+
+/* Slowly turning valve wheel */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+/* Pressure-gauge needle swinging like a manometer under pressure */
+@keyframes needle-sway {
+  0%,
+  100% {
+    transform: rotate(-38deg);
+  }
+  50% {
+    transform: rotate(42deg);
+  }
+}
+.animate-needle {
+  animation: needle-sway 4s ease-in-out infinite;
+}
+
+/* Water drops falling down the hero */
+@keyframes rain-fall {
+  0% {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.5;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(560px);
+    opacity: 0;
+  }
+}
+.animate-rain {
+  animation: rain-fall linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-drip,
+  .animate-marquee,
+  .animate-wave,
+  .animate-bubble,
+  .animate-flow,
+  .animate-spin-slow,
+  .animate-needle,
+  .animate-rain {
+    animation: none;
+  }
 }
